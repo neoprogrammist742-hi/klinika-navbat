@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AppointmentStatus {
+  PENDING
+  ARRIVED
+  CANCELLED
+}
+
+enum BookingSource {
+  WEB
+  TELEGRAM
+}
+
+model Doctor {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  nameUz          String        @map("name_uz")
+  nameRu          String        @map("name_ru")
+  specialtyUz     String        @map("specialty_uz")
+  specialtyRu     String        @map("specialty_ru")
+  bioUz           String        @map("bio_uz")
+  bioRu           String        @map("bio_ru")
+  room            String
+  experienceYears Int           @map("experience_years")
+  avatarColor     String        @map("avatar_color")
+  isActive        Boolean       @default(true) @map("is_active")
+  sortOrder       Int           @default(0) @map("sort_order")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  appointments    Appointment[]
+
+  @@map("doctors")
+}
+
+model Appointment {
+  id              String            @id @default(cuid())
+  code            String            @unique
+  doctorId        String            @map("doctor_id")
+  doctor          Doctor            @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+  appointmentDate String            @map("appointment_date") @db.VarChar(10)
+  slotTime        String            @map("slot_time") @db.VarChar(5)
+  patientName     String            @map("patient_name")
+  patientPhone    String            @map("patient_phone")
+  note            String?
+  source          BookingSource     @default(WEB)
+  telegramChatId  String?           @map("telegram_chat_id")
+  status          AppointmentStatus @default(PENDING)
+  createdAt       DateTime          @default(now()) @map("created_at")
+  updatedAt       DateTime          @updatedAt @map("updated_at")
+
+  @@index([appointmentDate, doctorId])
+  @@index([patientPhone, appointmentDate])
+  @@map("appointments")
+}
+
+model TelegramSession {
+  chatId          String   @id @map("chat_id")
+  lang            String   @default("uz") @db.VarChar(2)
+  step            String   @default("IDLE")
+  doctorId        String?  @map("doctor_id")
+  appointmentDate String?  @map("appointment_date") @db.VarChar(10)
+  slotTime        String?  @map("slot_time") @db.VarChar(5)
+  patientName     String?  @map("patient_name")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@map("telegram_sessions")
+}
