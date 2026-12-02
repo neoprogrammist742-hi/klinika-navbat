@@ -27,7 +27,7 @@ export function AdminLoginForm() {
       });
 
       if (!res.ok) {
-        setError(t.adminInvalidCreds);
+        setError(res.status === 429 ? t.errRateLimited : t.adminInvalidCreds);
         return;
       }
 

@@ -1,7 +1,10 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getAppointmentByCode } from "@/lib/booking";
-import { maskPhoneForPublic } from "@/lib/validation";
+import {
+  maskPatientNameForPublic,
+  maskPhoneForPublic,
+} from "@/lib/validation";
 import { SiteHeader } from "@/components/SiteHeader";
 import { TicketCard } from "@/components/TicketCard";
 
@@ -37,9 +40,8 @@ export default async function TicketPage({
             code: appointment.code,
             appointmentDate: appointment.appointmentDate,
             slotTime: appointment.slotTime,
-            patientName: appointment.patientName,
+            patientName: maskPatientNameForPublic(appointment.patientName),
             maskedPhone: maskPhoneForPublic(appointment.patientPhone),
-            note: appointment.note,
             status: appointment.status,
             source: appointment.source,
             doctor: {

@@ -1,8 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BookingError, createAppointment } from "@/lib/booking";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { createBookingSchema } from "@/lib/validation";
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`book:${ip}`, 15, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();

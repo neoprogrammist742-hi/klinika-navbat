@@ -39,6 +39,17 @@ export function maskPhoneForPublic(phone: string): string {
   return `+998 ${normalized.slice(4, 6)} *** ** ${normalized.slice(11, 13)}`;
 }
 
+export function maskPatientNameForPublic(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return "";
+  if (parts.length === 1) {
+    const first = parts[0];
+    if (first.length <= 2) return `${first[0]}*`;
+    return `${first.slice(0, 2)}${"*".repeat(Math.min(4, first.length - 2))}`;
+  }
+  return `${parts[0]} ${parts[1][0].toUpperCase()}.`;
+}
+
 export const createBookingSchema = z.object({
   doctorId: z.string().min(1, "DOCTOR_REQUIRED"),
   appointmentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "INVALID_DATE"),

@@ -21,11 +21,11 @@ function getAdminEnv(): { login: string; password: string; secret: string } | nu
   return { login, password, secret };
 }
 
-function safeEqualString(a: string, b: string): boolean {
-  const bufA = Buffer.from(a, "utf8");
-  const bufB = Buffer.from(b, "utf8");
-  if (bufA.length !== bufB.length) return false;
-  return crypto.timingSafeEqual(bufA, bufB);
+export function safeEqualString(a: string, b: string): boolean {
+  // Hash both sides to fixed 32-byte digests so length differences never leak via timing
+  const digestA = crypto.createHash("sha256").update(a, "utf8").digest();
+  const digestB = crypto.createHash("sha256").update(b, "utf8").digest();
+  return crypto.timingSafeEqual(digestA, digestB);
 }
 
 export function verifyAdminCredentials(login: string, password: string): boolean {

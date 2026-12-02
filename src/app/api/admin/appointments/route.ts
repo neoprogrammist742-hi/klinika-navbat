@@ -15,15 +15,15 @@ export async function GET(request: NextRequest) {
 
   const { searchParams } = new URL(request.url);
   const date = searchParams.get("date")?.trim() || "";
-  const doctorId = searchParams.get("doctorId")?.trim() || "";
+  const doctorId = searchParams.get("doctorId")?.trim().slice(0, 64) || "";
   const status = searchParams.get("status")?.trim() || "";
-  const q = searchParams.get("q")?.trim() || "";
+  const q = (searchParams.get("q")?.trim() || "").slice(0, 80);
 
   const baseWhere: Prisma.AppointmentWhereInput = {};
   if (date && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
     baseWhere.appointmentDate = date;
   }
-  if (doctorId) {
+  if (doctorId && /^[a-zA-Z0-9_-]{1,64}$/.test(doctorId)) {
     baseWhere.doctorId = doctorId;
   }
   if (q) {

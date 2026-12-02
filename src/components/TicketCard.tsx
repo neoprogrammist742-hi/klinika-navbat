@@ -21,7 +21,6 @@ export interface TicketDTO {
   slotTime: string;
   patientName: string;
   maskedPhone: string;
-  note: string | null;
   status: "PENDING" | "ARRIVED" | "CANCELLED";
   source: "WEB" | "TELEGRAM";
   doctor: {
@@ -96,9 +95,13 @@ export function TicketCard({ initialTicket }: { initialTicket: TicketDTO }) {
       );
       const data = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setCancelError(
-          data.error === "PHONE_MISMATCH" ? t.cancelPhoneMismatch : t.errGeneric
-        );
+        if (res.status === 429) {
+          setCancelError(t.errRateLimited);
+        } else {
+          setCancelError(
+            data.error === "PHONE_MISMATCH" ? t.cancelPhoneMismatch : t.errGeneric
+          );
+        }
         return;
       }
 
@@ -203,13 +206,6 @@ export function TicketCard({ initialTicket }: { initialTicket: TicketDTO }) {
                 {ticket.maskedPhone}
               </dd>
             </div>
-
-            {ticket.note && (
-              <div className="sm:col-span-2">
-                <dt className="text-xs text-ink-muted">{t.noteLabel}</dt>
-                <dd className="mt-0.5 text-sm text-ink">{ticket.note}</dd>
-              </div>
-            )}
           </dl>
 
           <div className="no-print mt-6 flex flex-wrap items-center gap-2.5 border-t border-border pt-4">

@@ -1,13 +1,26 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAppointmentByCode } from "@/lib/booking";
-import { maskPhoneForPublic } from "@/lib/validation";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
+import {
+  maskPatientNameForPublic,
+  maskPhoneForPublic,
+} from "@/lib/validation";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(
-  _request: NextRequest,
+  request: NextRequest,
   context: { params: Promise<{ code: string }> }
 ) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`ticket_lookup:${ip}`, 30, 5 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
   const { code } = await context.params;
   try {
     const appointment = await getAppointmentByCode(code);
@@ -20,9 +33,8 @@ export async function GET(
         code: appointment.code,
         appointmentDate: appointment.appointmentDate,
         slotTime: appointment.slotTime,
-        patientName: appointment.patientName,
+        patientName: maskPatientNameForPublic(appointment.patientName),
         maskedPhone: maskPhoneForPublic(appointment.patientPhone),
-        note: appointment.note,
         status: appointment.status,
         source: appointment.source,
         createdAt: appointment.createdAt.toISOString(),

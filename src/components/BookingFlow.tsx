@@ -102,6 +102,8 @@ export function BookingFlow({
           return t.errInvalidPhone;
         case "NAME_TOO_SHORT":
           return t.errNameShort;
+        case "RATE_LIMITED":
+          return t.errRateLimited;
         default:
           return t.errGeneric;
       }

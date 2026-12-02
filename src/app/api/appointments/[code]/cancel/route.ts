@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { BookingError, cancelAppointmentByPatient } from "@/lib/booking";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { cancelByPatientSchema } from "@/lib/validation";
 
 export async function POST(
   request: NextRequest,
   context: { params: Promise<{ code: string }> }
 ) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`ticket_cancel:${ip}`, 10, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
+
   const { code } = await context.params;
 
   let body: unknown;

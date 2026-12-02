@@ -49,6 +49,7 @@ export interface Dictionary {
   errSunday: string;
   errPhoneLimitDoctor: string;
   errPhoneLimitDaily: string;
+  errRateLimited: string;
   errGeneric: string;
   // Ticket page
   ticketTitle: string;
@@ -153,6 +154,7 @@ const UZ: Dictionary = {
   errSunday: "Yakshanba kuni qabul mavjud emas.",
   errPhoneLimitDoctor: "Bu telefon raqamida tanlangan shifokorga shu kun uchun faol navbat allaqachon bor.",
   errPhoneLimitDaily: "Bir kunda bitta telefon raqamiga ko'pi bilan 2 ta faol navbat olish mumkin.",
+  errRateLimited: "Juda ko'p urinish bo'ldi. Bir necha daqiqadan so'ng qaytadan urining.",
   errGeneric: "Xatolik yuz berdi. Qaytadan urinib ko'ring.",
   ticketTitle: "Navbat tasdiqlandi",
   ticketSubtitle: "Klinikaga kelganingizda ushbu kodni registraturaga ko'rsating",
@@ -254,6 +256,7 @@ const RU: Dictionary = {
   errSunday: "В воскресенье приём не ведётся.",
   errPhoneLimitDoctor: "На этот номер уже есть активная запись к выбранному врачу на этот день.",
   errPhoneLimitDaily: "На один номер можно оформить не более 2 активных записей в день.",
+  errRateLimited: "Слишком много попыток. Повторите через несколько минут.",
   errGeneric: "Произошла ошибка. Попробуйте ещё раз.",
   ticketTitle: "Запись подтверждена",
   ticketSubtitle: "Покажите этот код в регистратуре по приходе в клинику",

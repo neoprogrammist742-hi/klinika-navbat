@@ -37,7 +37,7 @@ export default function CheckTicketPage() {
         cache: "no-store",
       });
       if (!res.ok) {
-        setError(t.checkNotFound);
+        setError(res.status === 429 ? t.errRateLimited : t.checkNotFound);
         return;
       }
       router.push(`/ticket/${code}`);

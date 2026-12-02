@@ -5,13 +5,22 @@ import {
   getAdminCookieOptions,
   verifyAdminCredentials,
 } from "@/lib/auth";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const loginSchema = z.object({
-  login: z.string().min(1),
-  password: z.string().min(1),
+  login: z.string().min(1).max(64),
+  password: z.string().min(1).max(128),
 });
 
 export async function POST(request: NextRequest) {
+  const ip = getClientIp(request);
+  const rl = checkRateLimit(`admin_login:${ip}`, 5, 15 * 60 * 1000);
+  if (!rl.allowed) {
+    return NextResponse.json(
+      { error: "RATE_LIMITED" },
+      { status: 429, headers: { "Retry-After": String(rl.retryAfterSeconds) } }
+    );
+  }
   let body: unknown;
   try {
     body = await request.json();
